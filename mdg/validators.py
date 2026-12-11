@@ -35,7 +35,7 @@ def normalizar_nit(valor, pais):
     return f"{base}-{esperado}", None
 
 
-def validar_proveedor(datos, actual=None):
+def validar_proveedor(datos, actual=None, parametros=None):
     """Valida y normaliza. Devuelve (limpio, errores); limpio es None si hay errores."""
     if not isinstance(datos, dict):
         return None, {"body": "se esperaba un objeto JSON"}
@@ -45,10 +45,11 @@ def validar_proveedor(datos, actual=None):
     limpio = {}
 
     pais = base.get("pais")
-    if isinstance(pais, str) and re.fullmatch(r"[A-Za-z]{2}", pais.strip()):
+    pais_ok = parametros is None or str(pais).strip().upper() in parametros["pais"]
+    if isinstance(pais, str) and re.fullmatch(r"[A-Za-z]{2}", pais.strip()) and pais_ok:
         limpio["pais"] = pais.strip().upper()
     else:
-        errores["pais"] = "pais debe ser un codigo de 2 letras (ej. CO)"
+        errores["pais"] = "pais debe ser un codigo de 2 letras registrado (ej. CO)"
 
     nit = base.get("nit")
     if "pais" in errores:
@@ -78,10 +79,11 @@ def validar_proveedor(datos, actual=None):
 
     cond = base.get("condicion_pago")
     cond = cond.strip().upper() if isinstance(cond, str) else None
-    if cond in CONDICIONES_PAGO:
+    validas = CONDICIONES_PAGO if parametros is None else sorted(parametros["condicion_pago"])
+    if cond in validas:
         limpio["condicion_pago"] = cond
     else:
-        errores["condicion_pago"] = "condicion_pago debe ser una de: " + ", ".join(CONDICIONES_PAGO)
+        errores["condicion_pago"] = "condicion_pago debe ser una de: " + ", ".join(validas)
 
     estado = base.get("estado", "ACTIVO")
     estado = estado.strip().upper() if isinstance(estado, str) else None

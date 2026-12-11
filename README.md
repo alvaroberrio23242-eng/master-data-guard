@@ -1,10 +1,10 @@
 # master-data-guard
 
-Supplier master data quality tool: validation, standardization and (planned) audit and reporting.
+Supplier master data quality tool: validation, parameter tables and an audit log.
 All data is fictional.
 
-**Status:** step 1 of 5 - supplier CRUD with validation and tests. Parameter tables, audit log,
-duplicate detection and Excel reports are not built yet.
+**Status:** step 2 of 5 - supplier CRUD, parameter tables and audit log. Duplicate detection,
+standardization reports and Excel reports are not built yet.
 
 ## Quick start
 
@@ -24,12 +24,23 @@ flask --app mdg.app:create_app run
 | GET | `/api/suppliers/<id>` | One supplier |
 | POST | `/api/suppliers` | Create (validated and normalized) |
 | PATCH | `/api/suppliers/<id>` | Partial update (validated) |
+| GET | `/api/parameters?tipo=` | List parameters (`PAIS`, `CONDICION_PAGO`) |
+| POST | `/api/parameters` | Add a parameter value |
+| PATCH | `/api/parameters/<id>` | Activate/deactivate or change the description |
+| GET | `/api/audit?entidad=&entidad_id=&limit=` | Change history, newest first |
 
 ## Validation rules
 
 - `nit`: for country `CO`, the check digit (modulo 11) is verified or completed (`900123456` -> `900123456-8`).
-- `pais`: 2-letter country code. `(nit, pais)` must be unique (409 on duplicates).
-- `condicion_pago`: `CONTADO`, `15D`, `30D` or `60D`. `estado`: `ACTIVO` or `INACTIVO`.
+- `pais` and `condicion_pago` must be active values in the parameter tables. Defaults are seeded
+  on startup; deactivating a value blocks new or edited suppliers that use it.
+- `(nit, pais)` must be unique (409 on duplicates). `estado`: `ACTIVO` or `INACTIVO`.
+
+## Audit log
+
+Every create or update of a supplier or parameter is recorded with who, what and when
+(before/after values for updates). The user comes from the `X-User` header and is
+informational only: this project has no authentication.
 
 ## Tests
 
