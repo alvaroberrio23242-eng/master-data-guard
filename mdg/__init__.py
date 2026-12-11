@@ -1,0 +1,1 @@
+"""master-data-guard: calidad de datos maestros de proveedores (datos ficticios)."""
